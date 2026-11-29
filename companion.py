@@ -1,5 +1,6 @@
 """Pair a public Pet Nest with its owner's Passport on a trusted home LAN."""
 import argparse
+import errno
 import getpass
 import hashlib
 import hmac
@@ -206,6 +207,15 @@ def main():
     parser.add_argument('--data',type=Path,default=Path(os.environ.get('PET_NEST_DATA_DIR',Path.home()/'.local/share/cove-pet-nest')))
     args=parser.parse_args()
     room=Room(args.core_port,args.data)
+    try:
+        status=room.api('/api/passport/status')
+    except HTTPError as error:
+        if error.code!=404:raise
+    else:
+        if status.get('address_update'):
+            print('这座小屋已内置挂件连接助手。请保持原小屋运行。')
+            print('要修复旧地址，请插上已配对的挂件，在 '+room.url+'/passport 点「只更新连接地址」。')
+            return
     settings=args.data/'passport-bridge.json'
     config=json.loads(settings.read_text()) if settings.exists() else {"token":secrets.token_hex(32),"port":8768}
     if args.pair:
@@ -218,7 +228,11 @@ def main():
         with open(os.open(temp,os.O_CREAT|os.O_WRONLY|os.O_TRUNC,0o600),'w') as f:json.dump(config,f)
         os.replace(temp,settings)
     elif not settings.is_file():raise ValueError("第一次运行请加 --pair")
-    serve(room,config)
+    try:
+        serve(room,config)
+    except OSError as error:
+        if error.errno!=errno.EADDRNOTAVAIL:raise
+        raise ValueError('电脑的旧局域网地址已不可用。请用图形更新包升级原小屋，插上原挂件后点「只更新连接地址」。') from None
 
 
 if __name__=='__main__':

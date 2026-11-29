@@ -19,3 +19,15 @@ class BridgeTests(unittest.TestCase):
         traits=dict.fromkeys(TRAITS,55)
         p=pocket_profile(dict(id='a',traits=traits,satiety=12))
         self.assertEqual((p['personality'],p['wish']['action']),(traits,'feed'))
+
+
+class UpgradeTests(unittest.TestCase):
+    def test_upgraded_room_owns_connection_and_skips_standalone_listener(self):
+        from unittest.mock import patch
+        import companion
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder, patch('sys.argv',['companion.py','--data',folder]), patch.object(companion,'Room') as room, patch.object(companion,'serve') as serve:
+            room.return_value.url='http://127.0.0.1:8767'
+            room.return_value.api.return_value={'address_update':True}
+            companion.main()
+            serve.assert_not_called()
