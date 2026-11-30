@@ -50,6 +50,7 @@ def label(image, xy, value, size=16, color=INK, anchor="la"):
 
 def export(pet, pantry, room, atlas, dest, shared=None):
     dest.mkdir(parents=True, exist_ok=True)
+    stamp = pet.get("atlas_updated") or datetime.now().strftime("%m/%d %H:%M")
     titles = ("陪它玩", "喂一口", "摸摸它", "换一只")
     for pose in (0,1,3,5):
         page = Image.new("RGB",(240,240), CREAM)
@@ -70,7 +71,7 @@ def export(pet, pantry, room, atlas, dest, shared=None):
         if pet.get("starter"):
             label(page,(12,222),"随身示例 · 陪玩可获得口粮",12)
         else:
-            label(page,(12,222),"成长 %s  ·  同步 %s" % (pet.get("growth",0), datetime.now().strftime("%m/%d %H:%M")),12)
+            label(page,(12,222),"成长 %s  ·  图集更新 %s" % (pet.get("growth",0), stamp),12)
         frame = page.crop((58,41,182,180)) if shared is not None and pose else page
         (dest/("pose%d.rgb" % pose)).write_bytes(rgb565(frame))
         if pose == 0:

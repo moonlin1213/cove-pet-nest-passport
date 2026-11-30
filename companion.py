@@ -144,6 +144,8 @@ def personal_pack(dest,slot,chosen,room,wifi):
             atlas=Image.open(PUBLIC/(p["kind"]+"-sprites-light.webp"))
         else:raise ValueError("这只宠物的当前形象还未就绪")
         stem="p"+str(i)
+        from datetime import datetime
+        p={**p,"atlas_updated":datetime.now().strftime("%m/%d %H:%M")}
         export(p,{},original,atlas,nest/stem,shared=nest)
         meta,_=build_pet(atlas,screen,portrait,stem,p["kind"]=="egg" and p["stage"]==0)
         meta["file"]=group+"/"+meta["file"]
@@ -152,7 +154,7 @@ def personal_pack(dest,slot,chosen,room,wifi):
         from affinity_sync import care_profile
         with sqlite3.connect(room.data/"pets.sqlite3") as db:
             metadata=care_profile(db,p,time.time())
-        roster.append(dict(id=p["id"],name=p["name"],growth=p.get("growth",0),dir=group+"/"+stem+"/",**metadata))
+        roster.append(dict(id=p["id"],name=p["name"],growth=p.get("growth",0),atlas_updated=p["atlas_updated"],dir=group+"/"+stem+"/",**metadata))
     for name,obj in (("roster",{"pets":roster}),("portrait",index),("moods",profiles),("wifi",wifi)):
         (nest/(name+".json")).write_text(json.dumps(obj))
     return [*sorted(portrait.glob("*.bin")),*sorted(nest.glob("p*/pose*.rgb")),*sorted(nest.glob("*.json"))]

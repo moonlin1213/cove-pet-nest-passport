@@ -523,6 +523,8 @@ if pet["id"] in portraits and not (session and picking):
     show_standby()
 else:
     redraw_menu("retry" if pending(PENDING) else "choose" if picking else "idle", "picker" if picking else "action0")
+from passport_card_v1 import attach as attach_status_card
+attach_status_card(globals())
 print("NEST_READY")
 candidate = stable = 0
 pressed_at = time.ticks_ms()

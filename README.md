@@ -1,5 +1,8 @@
 # Cove灵宠屋 · FoloToy 版
 
+已配对的挂件可以原地更新状态卡。用图形更新包升级原小屋，在安装页点「连接我已有的灵宠屋」，插上挂件，再点「只更新状态卡」。按 OK 可看当前伙伴的成长值、图集更新时间和最近收件时间。原有的选宠、Wi-Fi 与离线互动会继续使用。 [中文安装页](https://moonlin1213.github.io/cove-pet-nest-passport/install/)
+
+
 把一只灵宠带到 FoloToy AI Passport 上。平时它在自己的小窝里伸懒腰、眨眼、打盹，按一下 OK 才会打开菜单。
 
 **[连接 USB，打开中文安装页](https://moonlin1213.github.io/cove-pet-nest-passport/install/)**
